@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>东鹏瓷砖 · 产品展示中心</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loadingScreen">
+    <div class="loading-brand">
+      <span class="loading-mark"></span>
+      <p class="loading-text">DONGPENG</p>
+    </div>
+  </div>
+
+  <!-- ===== AUTH OVERLAY ===== -->
+  <div id="authOverlay">
+    <div class="auth-container">
+      <div class="auth-left">
+        <div class="auth-brand">
+          <span class="brand-accent"></span>
+          <h1>东鹏瓷砖</h1>
+          <p class="auth-subtitle">产品展示中心</p>
+        </div>
+        <div class="auth-visual">
+          <div class="auth-texture"></div>
+          <p class="auth-tagline">每一片瓷砖<br/>都是时间的作品</p>
+        </div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-form-wrapper">
+          <h2>登录浏览</h2>
+          <p class="auth-desc">请输入您的账号密码进入产品中心</p>
+          <form id="loginForm" class="auth-form" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+              <label>邮箱 / 手机号</label>
+              <div class="input-icon">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="text" id="loginEmail" placeholder="your@email.com" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>密码</label>
+              <div class="input-icon">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+              </div>
+            </div>
+            <div class="form-options">
+              <label class="checkbox-label"><input type="checkbox" checked> 记住我</label>
+              <a href="#" class="forgot-link">忘记密码？</a>
+            </div>
+            <button type="submit" class="btn-auth">
+              进入产品中心 <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+          <div class="auth-divider"><span>或</span></div>
+          <button class="btn-guest" onclick="handleGuestLogin()">
+            <i class="fa-solid fa-eye"></i> 以访客身份浏览
+          </button>
+          <p id="authError" class="auth-error"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="app" style="display:none;">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')" aria-label="菜单">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-accent"></span>
+        <h3>DONGPENG</h3>
+        <p>Product Center</p>
+      </div>
+      <ul class="sidebar-nav">
+        <li data-route="products" class="nav-item active">
+          <i class="fa-solid fa-cube"></i><span>产品总览</span>
+        </li>
+        <li data-route="renderings" class="nav-item">
+          <i class="fa-solid fa-image"></i><span>效果图鉴赏</span>
+        </li>
+        <li data-route="articles" class="nav-item">
+          <i class="fa-solid fa-newspaper"></i><span>文章案例</span>
+        </li>
+        <li data-route="philosophy" class="nav-item">
+          <i class="fa-solid fa-compass"></i><span>设计理念</span>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-detail">
+            <span id="userDisplayName">用户</span>
+            <small id="userDisplayRole">访客</small>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" title="退出登录">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+      <!-- Product List View -->
+      <section id="view-products" class="view active">
+        <header class="view-header">
+          <div>
+            <h1 class="view-title">产品总览</h1>
+            <p class="view-subtitle">探索我们的全系列瓷砖产品</p>
+          </div>
+          <div class="header-actions">
+            <span class="result-count" id="productCount">0 款产品</span>
+          </div>
+        </header>
+        <div class="filter-bar">
+          <button class="filter-chip active" data-filter="all">全部</button>
+          <button class="filter-chip" data-filter="marble">大理石瓷砖</button>
+          <button class="filter-chip" data-filter="slab">岩板系列</button>
+          <button class="filter-chip" data-filter="wood">木纹砖</button>
+          <button class="filter-chip" data-filter="cement">水泥砖</button>
+          <button class="filter-chip" data-filter="outdoor">户外砖</button>
+          <button class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="productSearch" placeholder="搜索产品名称..." oninput="filterProducts()">
+          </button>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <!-- Product Detail View -->
+      <section id="view-product-detail" class="view">
+        <button class="btn-back" onclick="navigateTo('products')">
+          <i class="fa-solid fa-arrow-left"></i> 返回产品列表
+        </button>
+        <div id="productDetailContent"></div>
+      </section>
+
+      <!-- Renderings Gallery -->
+      <section id="view-renderings" class="view">
+        <header class="view-header">
+          <div>
+            <h1 class="view-title">效果图鉴赏</h1>
+            <p class="view-subtitle">沉浸式空间体验，预见理想家居</p>
+          </div>
+        </header>
+        <div class="filter-bar">
+          <button class="filter-chip active" data-room="all">全部空间</button>
+          <button class="filter-chip" data-room="living">客厅</button>
+          <button class="filter-chip" data-room="bathroom">卫浴</button>
+          <button class="filter-chip" data-room="kitchen">厨房</button>
+          <button class="filter-chip" data-room="commercial">商业空间</button>
+        </div>
+        <div class="gallery-masonry" id="galleryGrid"></div>
+        <!-- Lightbox -->
+        <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+          <button class="lightbox-close"><i class="fa-solid fa-xmark"></i></button>
+          <button class="lightbox-prev" onclick="event.stopPropagation();lightboxNav(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <img id="lightboxImg" src="" alt="">
+          <button class="lightbox-next" onclick="event.stopPropagation();lightboxNav(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+      </section>
+
+      <!-- Articles View -->
+      <section id="view-articles" class="view">
+        <header class="view-header">
+          <div>
+            <h1 class="view-title">文章与案例</h1>
+            <p class="view-subtitle">深度洞察、实战案例与设计趋势</p>
+          </div>
+        </header>
+        <div class="articles-grid" id="articlesGrid"></div>
+        <div id="articleDetail" class="article-detail" style="display:none;"></div>
+      </section>
+
+      <!-- Design Philosophy View -->
+      <section id="view-philosophy" class="view">
+        <header class="view-header">
+          <div>
+            <h1 class="view-title">设计理念</h1>
+            <p class="view-subtitle">匠心传承，材料即态度</p>
+          </div>
+        </header>
+        <div id="philosophyContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
